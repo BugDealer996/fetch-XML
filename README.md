@@ -28,6 +28,8 @@ FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手�
 
 也可以直接下载 `dist/` 中的压缩包，解压后按上述方式加载。
 
+不想安装也可以打开 [`demo.html`](demo.html) 查看在线演示：它会模拟实时事件流，并支持筛选、暂停和导出 XML。
+
 ### 使用
 
 - **开关**：侧边栏右上角的开关可暂停/恢复自动捕获；
@@ -45,6 +47,7 @@ FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手�
 | `content.js` | 自动捕获点击、输入、导航及 DeepSeek 消息 |
 | `background.js` | 事件存储、设置管理与历史标签页注入 |
 | `sidepanel.html/.css/.js` | 简洁双语文界面与 XML 导出 |
+| `demo.html` | 无需安装的浏览器演示页 |
 | `favicon.svg`, `logo-1024.png`, `icons/` | 蓝色海浪 logo（SVG、高清 PNG 与扩展图标） |
 | `examples/sample-capture.xml` | 导出格式示例 |
 | `dist/` | 可加载的扩展压缩包 |
@@ -67,6 +70,8 @@ FetchXML is a Chrome/Edge Manifest V3 extension. Once installed, **no manual cli
 - Stores everything locally and exports a well-formed XML file with one click;
 - Switches UI language automatically: Chinese on Chinese systems, English otherwise;
 - Masks sensitive field values (passwords, emails, phone numbers) for privacy.
+
+To see it in action without installing anything, open [`demo.html`](demo.html) — it simulates a live event stream with filters, pause and XML export.
 
 ### Installation
 
