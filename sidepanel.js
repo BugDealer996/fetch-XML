@@ -113,8 +113,8 @@
 
     if (!shown.length) {
       feedEl.innerHTML = '<div class="empty">' +
-        '<svg class="wave" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#eaf3ff"/>' +
-        '<path d="M0 40 C10 30 20 50 32 40 S54 30 64 40 V64 H0 Z" fill="#9bd0ff"/></svg>' +
+        '<svg class="wave" viewBox="0 0 64 64" aria-hidden="true">' +
+        '<path d="M8 38 Q20 22 32 38 T56 38" fill="none" stroke="#1769E0" stroke-width="5" stroke-linecap="round"/></svg>' +
         '<b>' + escapeHtml(events.length ? t('filterEmpty') : t('emptyTitle')) + '</b>' +
         '<span>' + escapeHtml(events.length ? t('filterEmptySub') : t('emptySub')) + '</span></div>';
     } else {
