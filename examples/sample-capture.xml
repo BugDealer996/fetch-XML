@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<capture exported="2026-12-07T14:20:00.000Z" generator="FetchXML 1.0" locale="en-US">
+  <metadata>
+    <count>5</count>
+    <source>Browser auto-capture</source>
+  </metadata>
+  <events>
+    <event id="e-demo-1" type="navigate" source="web" at="2026-12-07T14:18:02.000Z" url="https://chat.deepseek.com/">
+      <target tag="page" id="" name="" text="DeepSeek"/>
+      <detail>page-load: https://chat.deepseek.com/</detail>
+    </event>
+    <event id="e-demo-2" type="click" source="web" at="2026-12-07T14:18:07.320Z" url="https://chat.deepseek.com/">
+      <target tag="button" id="send-btn" name="" text="Send"/>
+      <detail>Send</detail>
+    </event>
+    <event id="e-demo-3" type="input" source="web" at="2026-12-07T14:18:07.900Z" url="https://chat.deepseek.com/">
+      <target tag="textarea" id="chat-input" name="message" text="What is XML?"/>
+      <detail>message = What is XML?</detail>
+    </event>
+    <event id="e-demo-4" type="message" source="deepseek" at="2026-12-07T14:18:10.450Z" url="https://chat.deepseek.com/" role="user">
+      <target tag="message" id="" name="" text="user"/>
+      <detail>What is XML?</detail>
+    </event>
+    <event id="e-demo-5" type="message" source="deepseek" at="2026-12-07T14:18:13.110Z" url="https://chat.deepseek.com/" role="assistant">
+      <target tag="message" id="" name="" text="assistant"/>
+      <detail>XML (Extensible Markup Language) is a markup language that defines a set of rules for encoding documents in a format that is both human-readable and machine-readable.</detail>
+    </event>
+  </events>
+</capture>

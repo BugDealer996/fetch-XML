@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FetchXML</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="16" fill="#1769E0"/>
+          <path d="M10 38 Q21 26 32 38 T54 38" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>FetchXML</h1>
+        <p data-i18n="tagline">Auto capture · XML export</p>
+      </div>
+    </div>
+    <span class="pill" id="status-pill"><i></i><span id="status-text">LIVE</span></span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-head">
+        <div>
+          <p class="eyebrow" data-i18n="statusLabel">Capture status</p>
+          <h2 id="hero-title">Capturing automatically</h2>
+          <p class="hero-sub" id="hero-sub">No clicks needed. Your actions appear below in real time.</p>
+        </div>
+        <label class="switch" title="Toggle capture">
+          <input type="checkbox" id="toggle" checked aria-label="Toggle automatic capture">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stat-events">0</b><span data-i18n="events">Events</span></div>
+        <div class="stat"><b id="stat-sites">0</b><span data-i18n="sites">Sites</span></div>
+        <div class="stat"><b id="stat-today">0</b><span data-i18n="today">Today</span></div>
+      </div>
+    </section>
+
+    <div class="filters" role="tablist" aria-label="Filters">
+      <button class="filter active" data-filter="all" data-i18n="all" role="tab" aria-selected="true">All</button>
+      <button class="filter" data-filter="click" data-i18n="clicks" role="tab" aria-selected="false">Clicks</button>
+      <button class="filter" data-filter="input" data-i18n="inputs" role="tab" aria-selected="false">Inputs</button>
+      <button class="filter" data-filter="message" data-i18n="chats" role="tab" aria-selected="false">Chats</button>
+    </div>
+
+    <section class="feed-card">
+      <div class="feed-head">
+        <h3 data-i18n="activity">Live activity</h3>
+        <span class="count" id="feed-count">0</span>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button id="export" class="primary" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="exportXml">Export XML</span>
+    </button>
+    <button id="clear" class="ghost" data-i18n="clear">Clear</button>
+  </footer>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
