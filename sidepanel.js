@@ -10,11 +10,14 @@
       capturingTitle: 'Capturing automatically', capturingSub: 'No clicks needed. Your actions appear below in real time.',
       pausedTitle: 'Capture paused', pausedSub: 'Turn the switch on to resume automatic capture.',
       events: 'Events', sites: 'Sites', today: 'Today', all: 'All', clicks: 'Clicks', inputs: 'Inputs', chats: 'Chats',
-      activity: 'Live activity', exportXml: 'Export XML', clear: 'Clear',
-      emptyTitle: 'Waiting for your first action', emptySub: 'Browse any website or chat on DeepSeek. Events appear here instantly.',
+      platform: 'Platform', allPlatforms: 'All platforms', activity: 'Live activity', exportXml: 'Export XML', clear: 'Clear',
+      emptyTitle: 'Waiting for your first action', emptySub: 'Browse any website or chat with an AI assistant. Events appear here instantly.',
       filterEmpty: 'No events of this type yet', filterEmptySub: 'Try another filter or keep browsing.',
       click: 'Click', input: 'Input', change: 'Change', submit: 'Submit', navigate: 'Navigation', message: 'Message',
-      web: 'Website', deepseek: 'DeepSeek chat', you: 'You', assistant: 'Assistant',
+      web: 'Website', you: 'You', assistant: 'Assistant',
+      chatgpt: 'ChatGPT', deepseek: 'DeepSeek', gemini: 'Gemini', claude: 'Claude', copilot: 'Copilot',
+      doubao: 'Doubao', qianwen: 'Qwen', kimi: 'Kimi', yiyan: 'ERNIE Bot', grok: 'Grok',
+      perplexity: 'Perplexity', glm: 'Zhipu GLM', spark: 'Spark', aiChat: 'AI chat',
       confirmClear: 'Clear all captured events? This cannot be undone.',
       toggleLabel: 'Toggle automatic capture'
     },
@@ -23,11 +26,14 @@
       capturingTitle: '正在自动捕获', capturingSub: '无需任何点击，你的操作会实时显示在下方。',
       pausedTitle: '捕获已暂停', pausedSub: '打开开关即可恢复自动捕获。',
       events: '事件数', sites: '网站数', today: '今日', all: '全部', clicks: '点击', inputs: '输入', chats: '对话',
-      activity: '实时动态', exportXml: '导出 XML', clear: '清空',
-      emptyTitle: '等待你的第一个操作', emptySub: '浏览任意网页或在 DeepSeek 中聊天，事件会即时出现在这里。',
+      platform: '平台', allPlatforms: '全部平台', activity: '实时动态', exportXml: '导出 XML', clear: '清空',
+      emptyTitle: '等待你的第一个操作', emptySub: '浏览任意网页或与 AI 助手对话，事件会即时出现在这里。',
       filterEmpty: '暂无此类事件', filterEmptySub: '试试其他筛选，或继续浏览网页。',
       click: '点击', input: '输入', change: '更改', submit: '提交', navigate: '页面跳转', message: '消息',
-      web: '网页', deepseek: 'DeepSeek 对话', you: '你', assistant: '助手',
+      web: '网页', you: '你', assistant: '助手',
+      chatgpt: 'ChatGPT', deepseek: 'DeepSeek', gemini: 'Gemini', claude: 'Claude', copilot: 'Copilot',
+      doubao: '豆包', qianwen: '通义千问', kimi: 'Kimi', yiyan: '文心一言', grok: 'Grok',
+      perplexity: 'Perplexity', glm: '智谱清言', spark: '讯飞星火', aiChat: 'AI 对话',
       confirmClear: '确定清空所有捕获的事件吗？此操作不可撤销。',
       toggleLabel: '切换自动捕获'
     }
@@ -50,6 +56,21 @@
   const toggle = document.getElementById('toggle');
   const exportBtn = document.getElementById('export');
   const clearBtn = document.getElementById('clear');
+  const platformSel = document.getElementById('platform');
+
+  const PLATFORMS = ['chatgpt', 'deepseek', 'gemini', 'claude', 'copilot', 'doubao',
+    'qianwen', 'kimi', 'yiyan', 'grok', 'perplexity', 'glm', 'spark', 'ai-chat'];
+  function sourceLabel(source) {
+    if (source === 'web' || !source) return t('web');
+    if (source === 'ai-chat') return t('aiChat');
+    return t(source) || source || t('web');
+  }
+  PLATFORMS.forEach((p) => {
+    const option = document.createElement('option');
+    option.value = p;
+    option.textContent = sourceLabel(p);
+    platformSel.appendChild(option);
+  });
 
   const ICONS = {
     click: '<path d="M5 3l14 9-6 1-3 6z" fill="currentColor"/>',
@@ -63,6 +84,7 @@
   let events = [];
   let enabled = true;
   let filter = 'all';
+  let platform = 'all';
   const seen = new Set();
   let firstRender = true;
 
@@ -83,10 +105,11 @@
     return t(event.type) || event.type;
   }
   function matches(event) {
+    if (platform !== 'all' && event.source !== platform) return false;
     if (filter === 'all') return true;
     if (filter === 'click') return event.type === 'click' || event.type === 'submit';
     if (filter === 'input') return event.type === 'input' || event.type === 'change';
-    return event.source === 'deepseek' || event.type === 'message';
+    return event.type === 'message';
   }
 
   function renderStatus() {
@@ -128,7 +151,7 @@
           '<span class="ico ' + cls + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg></span>' +
           '<div class="body"><div class="line"><b>' + escapeHtml(typeLabel(e)) + '</b><time>' + escapeHtml(timeOf(e.at)) + '</time></div>' +
           '<p class="detail">' + escapeHtml(e.detail || e.target.text || '') + '</p>' +
-          '<div class="meta">' + escapeHtml(hostOf(e.url)) + ' · ' + escapeHtml(e.source === 'deepseek' ? t('deepseek') : t('web')) + '</div></div></div>';
+          '<div class="meta">' + escapeHtml(hostOf(e.url)) + ' · ' + escapeHtml(sourceLabel(e.source)) + '</div></div></div>';
       }).join('');
     }
     firstRender = false;
@@ -171,6 +194,11 @@
     });
   });
 
+  platformSel.addEventListener('change', () => {
+    platform = platformSel.value;
+    render();
+  });
+
   clearBtn.addEventListener('click', async () => {
     if (!events.length || !window.confirm(t('confirmClear'))) return;
     try { await chrome.runtime.sendMessage({ type: 'fx:clear' }); } catch (e) { /* noop */ }
@@ -188,7 +216,7 @@
   function buildXml() {
     const exported = new Date().toISOString();
     const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-      '<capture exported="' + xmlEscape(exported) + '" generator="FetchXML 1.0" locale="' + xmlEscape(locale) + '">',
+      '<capture exported="' + xmlEscape(exported) + '" generator="FetchXML 1.1" locale="' + xmlEscape(locale) + '">',
       '  <metadata>',
       '    <count>' + events.length + '</count>',
       '    <source>Browser auto-capture</source>',

@@ -13,7 +13,7 @@
 FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手动点击**：
 
 - 自动记录你在所有网页上的点击、输入、表单更改、提交和页面跳转；
-- 在 `chat.deepseek.com` 上自动捕获 DeepSeek 对话消息（复用 SOE-CW2 作业的提取逻辑）；
+- 自动捕获主流 AI 助手的对话消息，区分你与助手的角色，并流式更新正在生成的回复；
 - 侧边栏实时刷新，每条行为即时出现；
 - 所有数据只保存在本机浏览器存储中，可随时一键导出为格式规范的 XML；
 - 界面语言根据系统语言自动切换：中文系统显示中文，其他语言显示英文；
@@ -30,10 +30,16 @@ FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手�
 
 不想安装也可以打开 [`demo.html`](demo.html) 查看在线演示：它会模拟实时事件流，并支持筛选、暂停和导出 XML。
 
+### 支持的 AI 平台
+
+专用适配器（识别精准）覆盖：ChatGPT、DeepSeek、Gemini、Claude、Microsoft Copilot、豆包、通义千问、Kimi、文心一言、Grok、Perplexity、智谱清言、讯飞星火。
+
+其他 AI 网站由通用启发式适配器兜底：只要页面包含对话结构和输入框，即可自动识别消息与角色。XML 中每条对话的 `source` 字段会标明具体平台（如 `chatgpt`、`gemini`、`doubao`）。
+
 ### 使用
 
 - **开关**：侧边栏右上角的开关可暂停/恢复自动捕获；
-- **筛选**：全部 / 点击 / 输入 / 对话；
+- **筛选**：全部 / 点击 / 输入 / 对话；再按「平台」下拉框筛选具体 AI 平台；
 - **清空**：删除所有已捕获事件；
 - **导出 XML**：下载包含全部事件的 `.xml` 文件。
 
@@ -44,9 +50,9 @@ FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手�
 | 路径 | 说明 |
 |---|---|
 | `manifest.json` | MV3 扩展清单，声明全网站注入与侧边栏 |
-| `content.js` | 自动捕获点击、输入、导航及 DeepSeek 消息 |
-| `background.js` | 事件存储、设置管理与历史标签页注入 |
-| `sidepanel.html/.css/.js` | 简洁双语文界面与 XML 导出 |
+| `content.js` | 自动捕获点击、输入、导航及多平台 AI 对话（含通用兜底） |
+| `background.js` | 事件存储、流式更新、设置管理与历史标签页注入 |
+| `sidepanel.html/.css/.js` | 简洁双语文界面、平台筛选与 XML 导出 |
 | `demo.html` | 无需安装的浏览器演示页 |
 | `favicon.svg`, `logo-1024.png`, `icons/` | 蓝色海浪 logo（SVG、高清 PNG 与扩展图标） |
 | `examples/sample-capture.xml` | 导出格式示例 |
@@ -65,7 +71,7 @@ FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手�
 FetchXML is a Chrome/Edge Manifest V3 extension. Once installed, **no manual clicking is required**:
 
 - Automatically records clicks, typing, form changes, submissions and navigation on every website;
-- Captures DeepSeek conversation messages on `chat.deepseek.com` (logic adapted from the SOE-CW2 coursework);
+- Captures AI assistant conversations across mainstream platforms, distinguishing user and assistant roles, with live updates for streaming replies;
 - Updates the side panel in real time — every action appears instantly;
 - Stores everything locally and exports a well-formed XML file with one click;
 - Switches UI language automatically: Chinese on Chinese systems, English otherwise;
@@ -80,10 +86,16 @@ To see it in action without installing anything, open [`demo.html`](demo.html) �
 3. Click **Load unpacked** and select the repository root (the folder containing `manifest.json`);
 4. Click the blue wave toolbar icon to open the side panel. Capture starts automatically.
 
+### Supported AI platforms
+
+Dedicated adapters (precise recognition) cover ChatGPT, DeepSeek, Gemini, Claude, Microsoft Copilot, Doubao, Qwen, Kimi, ERNIE Bot, Grok, Perplexity, Zhipu GLM and Spark.
+
+Other AI sites are handled by a heuristic fallback: any page with a conversation structure and an input box can be recognized automatically. Each message's `source` field in the XML identifies the platform (e.g. `chatgpt`, `gemini`, `doubao`).
+
 ### Usage
 
 - **Switch** in the top-right corner pauses or resumes automatic capture;
-- **Filters**: All / Clicks / Inputs / Chats;
+- **Filters**: All / Clicks / Inputs / Chats; use the **Platform** dropdown to narrow down by AI platform;
 - **Clear** removes all captured events;
 - **Export XML** downloads all events as an `.xml` file.
 

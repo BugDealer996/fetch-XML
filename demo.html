@@ -173,7 +173,7 @@
   <div class="hero">
     <span class="badge fade" style="animation-delay:.03s" data-i18n="badge">100% local · zero cloud calls</span>
     <h1 class="fade" style="animation-delay:.08s"><span data-i18n="heroA">See every action become</span> <em data-i18n="heroB">an XML file.</em></h1>
-    <p class="lead fade" style="animation-delay:.14s" data-i18n="heroLead">FetchXML watches what you do on any website — clicks, typing, navigation and DeepSeek chats — and writes each action into a clean XML file. No manual capture, nothing leaves your machine.</p>
+    <p class="lead fade" style="animation-delay:.14s" data-i18n="heroLead">FetchXML watches what you do on any website — clicks, typing, navigation and chats with ChatGPT, DeepSeek, Gemini, Claude and more — and writes each action into a clean XML file. No manual capture, nothing leaves your machine.</p>
     <div class="cta fade" style="animation-delay:.2s">
       <a class="btn large download" href="dist/fetch-xml-extension.zip"><span class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="dl-label" data-i18n="downloadExt">Download extension</span><span class="dl-arrow">↓</span></a>
       <a class="btn ghost large" href="#try"><span data-i18n="tryLive">Try it live</span> →</a>
@@ -278,7 +278,7 @@
     zh:{
       navRepo:'GitHub',navWhy:'原理',navDemo:'演示',badge:'100% 本地 · 零云端调用',
       heroA:'让每一次操作变成',heroB:'一份 XML 文件。',
-      heroLead:'FetchXML 会在你浏览任意网页时自动记录点击、输入、页面跳转和 DeepSeek 对话，并把每个行为写入规整的 XML 文件。无需手动捕获，数据也不会离开你的电脑。',
+      heroLead:'FetchXML 会在你浏览任意网页时自动记录点击、输入、页面跳转，以及 ChatGPT、DeepSeek、Gemini、Claude 等主流 AI 对话，并把每个行为写入规整的 XML 文件。无需手动捕获，数据也不会离开你的电脑。',
       downloadZip:'下载 ZIP',downloadExt:'下载扩展',tryLive:'在线体验',stat1:'云端调用',stat2:'上传字节',stat3:'本地操作',
       whyKicker:'Why it works',whyTitle:'四层结构，完全透明',whySub:'没有任何服务藏在背后。每个行为都在本地被观察、存储和导出。',
       w1t:'自动捕获',w1:'内容脚本会实时观察点击、输入、表单更改和页面跳转，无需手动按按钮。',
@@ -309,7 +309,7 @@
     en:{
       navRepo:'GitHub',navWhy:'Why',navDemo:'Demo',badge:'100% local · zero cloud calls',
       heroA:'See every action become',heroB:'an XML file.',
-      heroLead:'FetchXML watches what you do on any website — clicks, typing, navigation and DeepSeek chats — and writes each action into a clean XML file. No manual capture, nothing leaves your machine.',
+      heroLead:'FetchXML watches what you do on any website — clicks, typing, navigation and chats with ChatGPT, DeepSeek, Gemini, Claude and more — and writes each action into a clean XML file. No manual capture, nothing leaves your machine.',
       downloadZip:'Download ZIP',downloadExt:'Download extension',tryLive:'Try it live',stat1:'cloud calls',stat2:'bytes uploaded',stat3:'local actions',
       whyKicker:'Why it works',whyTitle:'Four layers, fully explainable',whySub:'Nothing is hidden behind a service. Every action is observed locally, stored locally and exported locally.',
       w1t:'Auto capture',w1:'A content script observes clicks, typing, form changes and navigation as they happen — no manual button needed.',
@@ -346,7 +346,7 @@
     change:{tag:'CHANGE',type:'change',source:'web',detail:'select "language" = English',note:'noteChange'},
     submit:{tag:'SUBMIT',type:'submit',source:'web',detail:'form "search" submitted',note:'noteSubmit'},
     navigate:{tag:'NAV',type:'navigate',source:'web',detail:'pushState: /folder/page',note:'noteNavigate'},
-    message:{tag:'MSG',type:'message',source:'deepseek',detail:'assistant: XML stores structured data.',note:'noteMessage',role:'assistant'},
+    message:{tag:'MSG',type:'message',source:'chatgpt',detail:'assistant: XML stores structured data.',note:'noteMessage',role:'assistant'},
     export:{tag:'XML',type:'export',source:'local',detail:'all captured events exported',note:'noteExport'},
     clear:{tag:'CLEAR',type:'clear',source:'local',detail:'local event buffer cleared',note:'noteClear'}
   };

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<capture exported="2026-12-07T14:20:00.000Z" generator="FetchXML 1.0" locale="en-US">
+<capture exported="2026-12-07T14:20:00.000Z" generator="FetchXML 1.1" locale="en-US">
   <metadata>
-    <count>5</count>
+    <count>8</count>
     <source>Browser auto-capture</source>
   </metadata>
   <events>
@@ -24,6 +24,18 @@
     <event id="e-demo-5" type="message" source="deepseek" at="2026-12-07T14:18:13.110Z" url="https://chat.deepseek.com/" role="assistant">
       <target tag="message" id="" name="" text="assistant"/>
       <detail>XML (Extensible Markup Language) is a markup language that defines a set of rules for encoding documents in a format that is both human-readable and machine-readable.</detail>
+    </event>
+    <event id="e-demo-6" type="message" source="chatgpt" at="2026-12-07T14:22:31.020Z" url="https://chatgpt.com/c/demo" role="user">
+      <target tag="message" id="" name="" text="user"/>
+      <detail>Explain XML in one sentence.</detail>
+    </event>
+    <event id="e-demo-7" type="message" source="chatgpt" at="2026-12-07T14:22:33.480Z" url="https://chatgpt.com/c/demo" role="assistant">
+      <target tag="message" id="" name="" text="assistant"/>
+      <detail>XML is a text format that structures data with custom tags so both people and programs can read it.</detail>
+    </event>
+    <event id="e-demo-8" type="message" source="gemini" at="2026-12-07T14:25:09.750Z" url="https://gemini.google.com/app/demo" role="assistant">
+      <target tag="message" id="" name="" text="assistant"/>
+      <detail>Gemini can help you summarize, compare and generate structured documents.</detail>
     </event>
   </events>
 </capture>

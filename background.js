@@ -58,6 +58,20 @@ async function storeEvent(event) {
   return { ok: true, count: next.length };
 }
 
+/* Streaming AI responses grow after the first capture. Update the existing
+   event's detail in place instead of adding duplicate events. */
+async function updateEventDetail(id, detail) {
+  if (!id) return { ok: false };
+  const data = await chrome.storage.local.get(EVENTS_KEY);
+  const list = Array.isArray(data[EVENTS_KEY]) ? data[EVENTS_KEY] : [];
+  const index = list.findIndex((e) => e && e.id === id);
+  if (index < 0) return { ok: false, missing: true };
+  if (list[index].detail === detail) return { ok: true, unchanged: true };
+  list[index].detail = String(detail || '').slice(0, 4000);
+  await chrome.storage.local.set({ [EVENTS_KEY]: list });
+  return { ok: true };
+}
+
 async function getState() {
   const data = await chrome.storage.local.get([EVENTS_KEY, SETTINGS_KEY]);
   return {
@@ -72,6 +86,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'fx:event') {
     storeEvent(message.event).then(sendResponse).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+  if (message.type === 'fx:update') {
+    updateEventDetail(message.id, message.detail).then(sendResponse).catch(() => sendResponse({ ok: false }));
     return true;
   }
   if (message.type === 'fx:state') {

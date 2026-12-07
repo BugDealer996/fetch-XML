@@ -1,5 +1,5 @@
-/* FetchXML content script — auto-captures user actions on every website.
-   No user interaction is required: events are emitted as they happen. */
+/* FetchXML content script — auto-captures user actions on every website and
+   AI conversations on mainstream chat platforms. No manual clicks needed. */
 (() => {
   if (window.__fxLoaded) return;
   window.__fxLoaded = true;
@@ -19,20 +19,32 @@
   } catch (e) { /* storage unavailable — capture still works with defaults */ }
 
   function emit(type, detail, target, source, extra) {
-    if (!settings.enabled) return;
+    if (!settings.enabled) return '';
+    const id = 'e-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     const event = {
-      id: 'e-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      id,
       type: String(type || 'action').slice(0, 32),
       source: String(source || 'web').slice(0, 32),
       at: new Date().toISOString(),
       url: location.href,
       title: document.title || '',
       target: target && typeof target === 'object' ? target : {},
-      detail: String(detail || '').replace(/\s+/g, ' ').trim().slice(0, 4000),
+      detail: (extra && extra.preserveWhitespace
+        ? cleanText(detail)
+        : String(detail || '').replace(/\s+/g, ' ').trim()).slice(0, 4000),
       role: (extra && extra.role) ? String(extra.role).slice(0, 16) : ''
     };
     try {
       const result = chrome.runtime.sendMessage({ type: 'fx:event', event });
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    } catch (e) { /* extension context closed */ }
+    return id;
+  }
+
+  function updateDetail(id, detail) {
+    if (!id) return;
+    try {
+      const result = chrome.runtime.sendMessage({ type: 'fx:update', id, detail: String(detail || '').slice(0, 4000) });
       if (result && typeof result.catch === 'function') result.catch(() => {});
     } catch (e) { /* extension context closed */ }
   }
@@ -62,7 +74,7 @@
     return /pass|pwd|secret|token|card|cvv|email|phone|mobile|密码|手机/.test(marker);
   }
 
-  /* ---------- clicks ---------- */
+  /* ---------- generic browsing actions ---------- */
   document.addEventListener('click', (event) => {
     if (!settings.enabled) return;
     const el = event.target && event.target.closest
@@ -75,7 +87,6 @@
     emit('click', detail, info);
   }, true);
 
-  /* ---------- typing / form changes ---------- */
   const inputTimers = new WeakMap();
   function queueInput(el) {
     if (!settings.enabled || !settings.captureInputs) return;
@@ -107,7 +118,6 @@
     emit('submit', info.id || info.name || info.text || 'form', info);
   }, true);
 
-  /* ---------- navigation (including SPA route changes) ---------- */
   let lastNav = '';
   function navigate(reason) {
     const key = location.href + '|' + reason;
@@ -131,72 +141,245 @@
   window.addEventListener('hashchange', () => navigate('hashchange'));
   setTimeout(() => navigate('page-load'), 0);
 
-  /* ---------- DeepSeek conversations (from the SOE-CW2 coursework) ---------- */
-  if (/chat\.deepseek\.com/i.test(location.hostname)) installDeepSeekCapture();
+  /* ------------------------------------------------------------------ */
+  /*  AI conversation adapters — hybrid: dedicated selectors for major   */
+  /*  platforms + a heuristic fallback for any other chat application.   */
+  /* ------------------------------------------------------------------ */
 
-  function installDeepSeekCapture() {
-    const STATUS_RE = /^(正在搜索|搜索中|搜索到|已搜索|已找到|引用|正在思考|思考中|思考过程|深度思考|已深度思考|正在生成|生成中|正在分析|分析中|联网搜索|智能搜索|搜索网页|正在读取|读取中|正在查询|查询中|正在打开|阅读中)|^\d+\s*(个网页|篇资料|条结果|个来源)|\b(Searching|Thinking|Thought for|Sources|References|Search results)\b/i;
+  const STATUS_RE = /^(正在搜索|搜索中|搜索到|已搜索|已找到|引用|正在思考|思考中|思考过程|深度思考|已深度思考|正在生成|生成中|正在分析|分析中|正在读取|正在查询|正在打开|阅读中|Let me|Searching|Thinking|Thought for|Sources|References|Search results|Analyzing|Reading|Generating|Looking up|I'll (?:search|check)|根据搜索|以下是|回答如下)|\d+\s*(个网页|篇资料|条结果|个来源|sources?|results?)\b/i;
 
-    function cleanText(text) {
-      return String(text || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-    }
-    function stripStatus(text) {
-      return cleanText(text).split('\n').map((l) => l.trim())
-        .filter((l) => l && !STATUS_RE.test(l)).join('\n').trim();
-    }
-    function fingerprint(text) {
-      let h = 0;
-      for (let i = 0; i < text.length; i += 1) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
-      return String(h);
-    }
-    function getTurns() {
-      const visible = document.querySelector('.ds-virtual-list-visible-items');
-      if (visible) {
-        const kids = Array.from(visible.children).filter((el) =>
-          el.matches('.ds-message, [data-testid="message_content"]') ||
-          el.querySelector('.ds-message, .ds-markdown, [data-testid="message_content"]'));
-        if (kids.length) return kids;
-      }
-      const keyed = Array.from(document.querySelectorAll('[data-virtual-list-item-key]'));
-      if (keyed.length) return keyed;
-      return Array.from(document.querySelectorAll('.ds-message, [data-testid="message_content"]'));
-    }
-    function turnKey(turn, index) {
-      return turn.getAttribute('data-virtual-list-item-key') ||
-        ('i' + index + '-' + fingerprint((turn.innerText || turn.textContent || '').slice(0, 60)));
-    }
-    function extractTurn(turn) {
-      const isAssistant = !!turn.querySelector('.ds-markdown');
-      const clone = turn.cloneNode(true);
-      clone.querySelectorAll('.ds-think-content, [class*="think-content"], [class*="Thinking"], button, [role="button"], svg')
-        .forEach((n) => n.remove());
-      if (isAssistant) {
-        const marks = Array.from(clone.querySelectorAll('.ds-markdown'));
-        const deepest = marks.filter((m) => !marks.some((o) => o !== m && m.contains(o)));
-        const text = cleanText(deepest.map((m) => m.innerText || m.textContent).join('\n'));
-        return text ? { role: 'assistant', text } : null;
-      }
-      const text = stripStatus(clone.innerText || clone.textContent);
-      return text ? { role: 'user', text } : null;
-    }
-
-    const seen = new Set();
-    let timer = null;
-    function capture() {
-      if (!settings.enabled || !settings.captureMessages) return;
-      getTurns().forEach((turn, index) => {
-        const key = turnKey(turn, index);
-        if (seen.has(key)) return;
-        const msg = extractTurn(turn);
-        if (!msg) return;
-        seen.add(key);
-        emit('message', msg.text, { tag: 'message', text: msg.role }, 'deepseek', { role: msg.role });
-      });
-    }
-    new MutationObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(capture, 300);
-    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-    setTimeout(capture, 800);
+  function cleanText(text) {
+    return String(text || '').replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ')
+      .replace(/\n{3,}/g, '\n\n').trim();
   }
+  function stripStatus(text) {
+    return cleanText(text).split('\n').map((l) => l.trim())
+      .filter((l) => l && !STATUS_RE.test(l)).join('\n').trim();
+  }
+  function cloneWithoutNoise(turn) {
+    const clone = turn.cloneNode(true);
+    clone.querySelectorAll('button,[role="button"],svg,video,audio,iframe,script,style,nav,form,' +
+      '[class*="think-content"],[class*="thinking"],[class*="tool-call"],[data-testid*="tool"],' +
+      '[class*="action"],[class*="button"],[aria-label*="copy" i]').forEach((n) => n.remove());
+    return clone;
+  }
+  function deepest(nodes) {
+    return nodes.filter((n) => !nodes.some((o) => o !== n && o.contains(n)));
+  }
+  function queryDeep(root, selectors) {
+    for (const sel of selectors) {
+      try {
+        const found = Array.from(root.querySelectorAll(sel));
+        if (found.length) return deepest(found);
+      } catch (e) { /* invalid selector for this browser */ }
+    }
+    return [];
+  }
+  function roleFromAttrs(el) {
+    const s = ((el.getAttribute('data-message-author-role') || '') + ' ' +
+      (el.getAttribute('data-role') || '') + ' ' + (el.getAttribute('role') || '') + ' ' +
+      (el.getAttribute('data-testid') || '') + ' ' + (el.className && typeof el.className === 'string' ? el.className : '')).toLowerCase();
+    if (/assistant|bot|model|gpt|ai-?msg|answer|response|claude|gemini|深思考/.test(s)) return 'assistant';
+    if (/user|human|self|提问|用户/.test(s)) return 'user';
+    return '';
+  }
+  function roleFromLabel(el) {
+    const label = (el.getAttribute('aria-label') || el.getAttribute('title') || '').toLowerCase();
+    if (/assistant|bot|ai/.test(label)) return 'assistant';
+    if (/user|you|human/.test(label)) return 'user';
+    return '';
+  }
+
+  const TEXT_USER = ['.whitespace-pre-wrap', '.text-message', '[class*="user-text"]', '[class*="message-text"]', '[class*="query-text"]'];
+  const TEXT_ASSISTANT = ['.markdown', '[class*="markdown"]', '.whitespace-pre-wrap', '[class*="response-content"]', '[class*="message-text"]', '[class*="answer"]', '[class*="content"]'];
+
+  /* Each adapter: source id, hostname match, turn selector, optional role
+     override, and text selectors per role. */
+  const ADAPTERS = [
+    {
+      id: 'chatgpt', name: 'ChatGPT',
+      match: /(^|\.)chatgpt\.com$|(^|\.)openai\.com$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-message-author-role]')),
+      role: (el) => el.getAttribute('data-message-author-role') === 'user' ? 'user' : 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'deepseek', name: 'DeepSeek',
+      match: /(^|\.)deepseek\.com$/i,
+      turns: () => {
+        const visible = document.querySelector('.ds-virtual-list-visible-items');
+        if (visible) {
+          const kids = Array.from(visible.children).filter((el) =>
+            el.matches('.ds-message, [data-testid="message_content"]') ||
+            el.querySelector('.ds-message, .ds-markdown, [data-testid="message_content"]'));
+          if (kids.length) return kids;
+        }
+        const keyed = Array.from(document.querySelectorAll('[data-virtual-list-item-key]'));
+        if (keyed.length) return keyed;
+        return Array.from(document.querySelectorAll('.ds-message, [data-testid="message_content"]'));
+      },
+      role: (el) => el.querySelector('.ds-markdown') ? 'assistant' : 'user',
+      text: (clone) => queryDeep(clone, ['.ds-markdown', '[class*="markdown"]', '[class*="message-content"]', '[data-testid="message_content"]'])
+    },
+    {
+      id: 'gemini', name: 'Gemini',
+      match: /(^|\.)gemini\.google\.com$|(^|\.)bard\.google\.com$/i,
+      turns: () => Array.from(document.querySelectorAll('user-query, model-response, [data-test-id="user-query"], [data-test-id="model-response"], [class*="query"], [class*="response"]'))
+        .filter((el) => /user-query|query/i.test(el.tagName + ' ' + (el.className || '')) || /model-response|response/i.test(el.tagName + ' ' + (el.className || ''))),
+      role: (el) => /user-query|query/i.test(el.tagName + ' ' + (typeof el.className === 'string' ? el.className : '')) ? 'user' : 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? ['.query-text', '[class*="query-text"]', '[class*="input"]'] : ['.message-text', '.response-content', '[class*="response"]', '[class*="markdown"]'])
+    },
+    {
+      id: 'claude', name: 'Claude',
+      match: /(^|\.)claude\.ai$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid="user-message"], [data-testid="assistant-message"], [class*="user-message"], [class*="assistant-message"], [class*="font-claude-response"]')),
+      role: (el) => /user/i.test((el.getAttribute('data-testid') || '') + ' ' + (typeof el.className === 'string' ? el.className : '')) ? 'user' : 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'assistant' ? ['[class*="font-claude-response"]', '[class*="markdown"]', '[class*="response"]'] : TEXT_USER)
+    },
+    {
+      id: 'copilot', name: 'Microsoft Copilot',
+      match: /(^|\.)copilot\.microsoft\.com$|(^|\.)bing\.com$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid="chat-turn-container"], [class*="user-message"], [class*="bot-message"], [class*="assistant-message"]')),
+      role: (el) => /user/i.test((el.getAttribute('data-testid') || '') + ' ' + (typeof el.className === 'string' ? el.className : '')) ? 'user' : 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'doubao', name: '豆包',
+      match: /(^|\.)doubao\.com$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message-item"], [class*="chat-item"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'qianwen', name: '通义千问',
+      match: /(^|\.)qianwen\.com$|(^|\.)tongyi\.aliyun\.com$|(^|\.)chat\.qwen\.ai$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message-row"], [class*="message-item"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'kimi', name: 'Kimi',
+      match: /(^|\.)kimi\.com$|(^|\.)kimi\.moonshot\.cn$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message-item"], [class*="msg-item"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'yiyan', name: '文心一言',
+      match: /(^|\.)yiyan\.baidu\.com$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message-row"], [class*="message-item"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'grok', name: 'Grok',
+      match: /(^|\.)grok\.com$|(^|\.)x\.com$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'perplexity', name: 'Perplexity',
+      match: /(^|\.)perplexity\.ai$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'glm', name: '智谱清言',
+      match: /(^|\.)chatglm\.cn$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message-item"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    },
+    {
+      id: 'spark', name: '讯飞星火',
+      match: /(^|\.)xinghuo\.xfyun\.cn$/i,
+      turns: () => Array.from(document.querySelectorAll('[data-testid*="message"], [class*="message-item"]')),
+      role: (el) => roleFromAttrs(el) || 'assistant',
+      text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+    }
+  ];
+
+  /* Heuristic fallback: any page whose URL looks like a chat app and which
+     exposes message-like containers with recognizable user/assistant roles. */
+  const GENERIC = {
+    id: 'ai-chat', name: 'AI chat',
+    match: () => true,
+    turns: () => Array.from(document.querySelectorAll(
+      '[data-message-author-role],[data-role="user"],[data-role="assistant"],' +
+      '[data-testid*="user-message"],[data-testid*="assistant-message"],' +
+      '[class*="user-message"],[class*="assistant-message"],[class*="chat-message"],' +
+      '[class*="message-item"],[class*="conversation-turn"]'
+    )),
+    role: (el) => roleFromAttrs(el) || roleFromLabel(el) || 'assistant',
+    text: (clone, role) => queryDeep(clone, role === 'user' ? TEXT_USER : TEXT_ASSISTANT)
+  };
+
+  const host = location.hostname || '';
+  const ADAPTER = ADAPTERS.find((a) => a.match.test(host)) || GENERIC;
+  const isGeneric = ADAPTER === GENERIC;
+  const looksLikeChat = /chat|ai|assistant|bot|对话|智能/i.test(location.pathname + ' ' + host) ||
+    !!document.querySelector('textarea,[contenteditable="true"]');
+
+  const turnState = new Map();
+  let captureTimer = null;
+
+  function fingerprint(text) {
+    let h = 0;
+    for (let i = 0; i < text.length; i += 1) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+    return String(h);
+  }
+  function turnKey(el, index) {
+    return el.getAttribute('data-virtual-list-item-key') ||
+      el.getAttribute('data-message-id') || el.getAttribute('data-testid') ||
+      (ADAPTER.id + ':' + index + ':' + fingerprint((el.innerText || el.textContent || '').slice(0, 60)));
+  }
+  function extractTurn(turn) {
+    const role = ADAPTER.role(turn) || 'assistant';
+    const clone = cloneWithoutNoise(turn);
+    const parts = ADAPTER.text(clone, role);
+    let text = parts.length
+      ? parts.map((n) => n.innerText || n.textContent || '').join('\n')
+      : (clone.innerText || clone.textContent || '');
+    text = stripStatus(text);
+    if (ADAPTER.id === 'deepseek' && role === 'user') text = stripStatus(text);
+    return text ? { role, text } : null;
+  }
+
+  function capture() {
+    if (!settings.enabled || !settings.captureMessages) return;
+    if (isGeneric && !looksLikeChat) return;
+    const turns = deepest(ADAPTER.turns().filter((el) => el && el.nodeType === 1));
+    if (!turns.length) return;
+    turns.forEach((turn, index) => {
+      const key = turnKey(turn, index);
+      const msg = extractTurn(turn);
+      if (!msg) return;
+      const prev = turnState.get(key);
+      if (!prev) {
+        const id = emit('message', msg.text, { tag: 'message', text: msg.role }, ADAPTER.id, { role: msg.role, preserveWhitespace: true });
+        if (id) turnState.set(key, { id, text: msg.text, at: Date.now() });
+        return;
+      }
+      if (prev.text === msg.text) return;
+      /* Streaming response: update the existing event instead of creating a
+         new one, but throttle so the storage write is not done per token. */
+      const delta = Math.abs(msg.text.length - prev.text.length);
+      if (delta >= 8 || Date.now() - prev.at > 1200) {
+        updateDetail(prev.id, msg.text);
+        prev.text = msg.text;
+        prev.at = Date.now();
+      }
+    });
+  }
+
+  function scheduleCapture() {
+    clearTimeout(captureTimer);
+    captureTimer = setTimeout(capture, 320);
+  }
+  new MutationObserver(scheduleCapture).observe(document.documentElement, {
+    childList: true, subtree: true, characterData: true
+  });
+  setTimeout(capture, 900);
 })();
