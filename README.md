@@ -2,7 +2,7 @@
 
 **自动捕获网页行为并导出 XML 的浏览器插件 / Automatic browser activity capture & XML export extension**
 
-![FetchXML blue wave logo](favicon.svg)
+![FetchXML blue wave logo](logo-1024.png)
 
 ---
 
@@ -45,7 +45,7 @@ FetchXML 是一个 Chrome/Edge MV3 浏览器扩展。启用后**无需任何手�
 | `content.js` | 自动捕获点击、输入、导航及 DeepSeek 消息 |
 | `background.js` | 事件存储、设置管理与历史标签页注入 |
 | `sidepanel.html/.css/.js` | 简洁双语文界面与 XML 导出 |
-| `favicon.svg`, `icons/` | 蓝色海浪 logo（SVG 与 PNG） |
+| `favicon.svg`, `logo-1024.png`, `icons/` | 蓝色海浪 logo（SVG、高清 PNG 与扩展图标） |
 | `examples/sample-capture.xml` | 导出格式示例 |
 | `dist/` | 可加载的扩展压缩包 |
 
