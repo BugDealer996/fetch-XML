@@ -35,6 +35,14 @@
   .btn.ghost{background:rgba(255,255,255,.78);color:var(--blue);border:1px solid #D6DFF6;box-shadow:none;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
   .btn.ghost:hover{background:#fff;border-color:var(--blue)}
   .btn.large{padding:13px 26px;font-size:13px}
+  .btn.download{position:relative;overflow:hidden;gap:9px;padding-left:15px;padding-right:15px}
+  .btn.download::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-20deg);transition:left .55s ease}
+  .btn.download:hover::after{left:130%}
+  .btn.download .dl-ico,.btn.download .dl-arrow{display:inline-flex;align-items:center;position:relative;z-index:1}
+  .btn.download .dl-ico svg{width:14px;height:14px;display:block}
+  .btn.download .dl-arrow{font-size:15px;line-height:1;transition:transform .22s var(--spring)}
+  .btn.download:hover .dl-arrow{transform:translateY(3px)}
+  .btn.download .dl-label{position:relative;z-index:1}
   .lang{display:flex;gap:5px;margin-left:4px}
   .lang button{font:600 11px var(--mono);color:#9AA8BC;border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:rgba(255,255,255,.7)}
   .lang button.active{color:var(--blue);border-color:#CFD9F5;background:var(--soft)}
@@ -157,7 +165,7 @@
       <a href="#faq">FAQ</a>
       <span class="nav-sep"></span>
       <div class="lang"><button data-lang="zh">中文</button><button data-lang="en" class="active">EN</button></div>
-      <a class="btn" href="dist/fetch-xml-extension.zip">Download ZIP ↓</a>
+      <a class="btn download" href="dist/fetch-xml-extension.zip"><span class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="dl-label" data-i18n="downloadZip">Download ZIP</span><span class="dl-arrow">↓</span></a>
     </nav>
   </div>
 </header>
@@ -167,7 +175,7 @@
     <h1 class="fade" style="animation-delay:.08s"><span data-i18n="heroA">See every action become</span> <em data-i18n="heroB">an XML file.</em></h1>
     <p class="lead fade" style="animation-delay:.14s" data-i18n="heroLead">FetchXML watches what you do on any website — clicks, typing, navigation and DeepSeek chats — and writes each action into a clean XML file. No manual capture, nothing leaves your machine.</p>
     <div class="cta fade" style="animation-delay:.2s">
-      <a class="btn large" href="dist/fetch-xml-extension.zip"><span data-i18n="downloadExt">Download extension</span> ↓</a>
+      <a class="btn large download" href="dist/fetch-xml-extension.zip"><span class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="dl-label" data-i18n="downloadExt">Download extension</span><span class="dl-arrow">↓</span></a>
       <a class="btn ghost large" href="#try"><span data-i18n="tryLive">Try it live</span> →</a>
     </div>
   </div>
@@ -245,7 +253,7 @@
   <div class="wrap">
     <h2 data-i18n="ctaTitle">Open source. Free. Ready to use.</h2>
     <p data-i18n="ctaSub">Download the ZIP, unzip it, and load the folder in Chrome or Edge.</p>
-    <a class="btn large" href="dist/fetch-xml-extension.zip"><span data-i18n="downloadExt">Download extension</span> ↓</a>
+    <a class="btn large download" href="dist/fetch-xml-extension.zip"><span class="dl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="dl-label" data-i18n="downloadExt">Download extension</span><span class="dl-arrow">↓</span></a>
     <div class="fine" data-i18n="ctaFine">100% local · no API key · no account</div>
   </div>
 </div>
@@ -271,7 +279,7 @@
       navRepo:'GitHub',navWhy:'原理',navDemo:'演示',badge:'100% 本地 · 零云端调用',
       heroA:'让每一次操作变成',heroB:'一份 XML 文件。',
       heroLead:'FetchXML 会在你浏览任意网页时自动记录点击、输入、页面跳转和 DeepSeek 对话，并把每个行为写入规整的 XML 文件。无需手动捕获，数据也不会离开你的电脑。',
-      downloadExt:'下载扩展',tryLive:'在线体验',stat1:'云端调用',stat2:'上传字节',stat3:'本地操作',
+      downloadZip:'下载 ZIP',downloadExt:'下载扩展',tryLive:'在线体验',stat1:'云端调用',stat2:'上传字节',stat3:'本地操作',
       whyKicker:'Why it works',whyTitle:'四层结构，完全透明',whySub:'没有任何服务藏在背后。每个行为都在本地被观察、存储和导出。',
       w1t:'自动捕获',w1:'内容脚本会实时观察点击、输入、表单更改和页面跳转，无需手动按按钮。',
       w2t:'实时侧边栏',w2:'事件实时流入简洁的侧边栏，可按点击、输入和对话筛选。',
@@ -302,7 +310,7 @@
       navRepo:'GitHub',navWhy:'Why',navDemo:'Demo',badge:'100% local · zero cloud calls',
       heroA:'See every action become',heroB:'an XML file.',
       heroLead:'FetchXML watches what you do on any website — clicks, typing, navigation and DeepSeek chats — and writes each action into a clean XML file. No manual capture, nothing leaves your machine.',
-      downloadExt:'Download extension',tryLive:'Try it live',stat1:'cloud calls',stat2:'bytes uploaded',stat3:'local actions',
+      downloadZip:'Download ZIP',downloadExt:'Download extension',tryLive:'Try it live',stat1:'cloud calls',stat2:'bytes uploaded',stat3:'local actions',
       whyKicker:'Why it works',whyTitle:'Four layers, fully explainable',whySub:'Nothing is hidden behind a service. Every action is observed locally, stored locally and exported locally.',
       w1t:'Auto capture',w1:'A content script observes clicks, typing, form changes and navigation as they happen — no manual button needed.',
       w2t:'Live side panel',w2:'Events stream into a simple side panel in real time, with filters for clicks, inputs and conversations.',
